@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pacientes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f7fa;
+        }
+        h2 {
+            color: #2a5d84;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 5px;
+        }
+        button {
+            background-color: #2a5d84;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1d4664;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+        th {
+            background: #2a5d84;
+            color: white;
+        }
+        .nav {
+            margin-bottom: 20px;
+        }
+        .nav button {
+            background-color: #4CAF50;
+            margin-right: 5px;
+        }
+        .nav button:hover {
+            background-color: #3e8e41;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 🔹 Navegación -->
+<div class="nav">
+    <button onclick="window.location.href='pacientes.html'">Pacientes</button>
+    <button onclick="window.location.href='historias.html'">Historias Clínicas</button>
+    <button onclick="window.location.href='antecedentes.html'">Antecedentes Médicos</button>
+</div>
+<hr>
+
+<h2>Registro de Pacientes</h2>
+
+<form id="formPaciente">
+    <label for="id">ID:</label>
+    <input type="number" id="id" placeholder="(Automático si es nuevo)">
+
+    <label for="dni">DNI:</label>
+    <input type="text" id="dni" required>
+
+    <label for="nombres">Nombres:</label>
+    <input type="text" id="nombres" required>
+
+    <label for="apellidos">Apellidos:</label>
+    <input type="text" id="apellidos" required>
+
+    <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+    <input type="date" id="fechaNacimiento">
+
+    <label for="sexo">Sexo:</label>
+    <select id="sexo">
+        <option value="">Seleccione</option>
+        <option value="M">Masculino</option>
+        <option value="F">Femenino</option>
+    </select>
+
+    <label for="direccion">Dirección:</label>
+    <input type="text" id="direccion">
+
+    <label for="telefono">Teléfono:</label>
+    <input type="text" id="telefono">
+
+    <label for="correo">Correo:</label>
+    <input type="email" id="correo">
+
+    <label for="estado">Estado:</label>
+    <select id="estado">
+        <option value="activo">Activo</option>
+        <option value="inactivo">Inactivo</option>
+    </select>
+
+    <button type="submit">Guardar Paciente</button>
+</form>
+
+<h3>Lista de Pacientes</h3>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>DNI</th>
+        <th>Nombres</th>
+        <th>Apellidos</th>
+        <th>Sexo</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+        <th>Estado</th>
+    </tr>
+    </thead>
+    <tbody id="tablaPacientes"></tbody>
+</table>
+
+<script>
+    const form = document.getElementById('formPaciente');
+    const tabla = document.getElementById('tablaPacientes');
+
+    document.addEventListener('DOMContentLoaded', listarPacientes);
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const data = {
+            idPaciente: document.getElementById('id').value || null,
+            dni: document.getElementById('dni').value,
+            nombres: document.getElementById('nombres').value,
+            apellidos: document.getElementById('apellidos').value,
+            fechaNacimiento: document.getElementById('fechaNacimiento').value,
+            sexo: document.getElementById('sexo').value,
+            direccion: document.getElementById('direccion').value,
+            telefono: document.getElementById('telefono').value,
+            correo: document.getElementById('correo').value,
+            estado: document.getElementById('estado').value
+        };
+
+        await fetch('/api/pacientes', {
+            method: data.idPaciente ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        form.reset();
+        listarPacientes();
+    });
+
+    async function listarPacientes() {
+        const response = await fetch('/api/pacientes');
+        const pacientes = await response.json();
+
+        tabla.innerHTML = pacientes.map(p => `
+            <tr>
+                <td>${p.idPaciente}</td>
+                <td>${p.dni}</td>
+                <td>${p.nombres}</td>
+                <td>${p.apellidos}</td>
+                <td>${p.sexo}</td>
+                <td>${p.telefono}</td>
+                <td>${p.correo}</td>
+                <td>${p.estado}</td>
+            </tr>`).join('');
+    }
+</script>
+
+</body>
+</html>

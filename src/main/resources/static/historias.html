@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Historias Clínicas</title>
+    <style>
+        body { font-family: Arial; margin: 40px; background: #f5f7fa; }
+        .form { background: white; padding: 20px; border-radius: 8px; width: 400px; box-shadow: 0 0 10px #ccc; }
+        input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; }
+        button { background: #2a5d84; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background: #2a5d84; color: white; }
+        .nav { margin-bottom: 20px; }
+        .nav button { background-color: #4CAF50; margin-right: 5px; }
+        .nav button:hover { background-color: #3e8e41; }
+    </style>
+</head>
+<body>
+
+<!-- 🔹 Navegación -->
+<div class="nav">
+    <button onclick="window.location.href='pacientes.html'">Pacientes</button>
+    <button onclick="window.location.href='historias.html'">Historias Clínicas</button>
+    <button onclick="window.location.href='antecedentes.html'">Antecedentes Médicos</button>
+</div>
+<hr>
+
+<div class="form">
+    <h2>Registrar Historia Clínica</h2>
+    <input type="number" id="idPaciente" placeholder="ID del Paciente">
+    <input type="date" id="fechaApertura">
+    <textarea id="observaciones" placeholder="Observaciones"></textarea>
+    <button onclick="registrarHistoria()">Registrar</button>
+</div>
+
+<h2>Lista de Historias Clínicas</h2>
+<table id="tablaHistorias">
+    <thead>
+    <tr>
+        <th>ID Historia</th>
+        <th>ID Paciente</th>
+        <th>Fecha Apertura</th>
+        <th>Observaciones</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    const API = "/api/historias";
+
+    function listarHistorias() {
+        fetch(API)
+            .then(r => r.json())
+            .then(data => {
+                const tbody = document.querySelector("#tablaHistorias tbody");
+                tbody.innerHTML = data.map(h => `
+                    <tr>
+                        <td>${h.idHistoria}</td>
+                        <td>${h.paciente ? h.paciente.idPaciente : "N/A"}</td>
+                        <td>${h.fechaApertura}</td>
+                        <td>${h.observaciones}</td>
+                    </tr>
+                `).join('');
+            });
+    }
+
+    function registrarHistoria() {
+        const idPaciente = document.getElementById("idPaciente").value;
+        const fecha = document.getElementById("fechaApertura").value;
+        const obs = document.getElementById("observaciones").value;
+
+        if (!idPaciente || !fecha) {
+            alert("Debe ingresar el ID del paciente y la fecha.");
+            return;
+        }
+
+        const historia = {
+            paciente: { idPaciente: parseInt(idPaciente) },
+            fechaApertura: fecha,
+            observaciones: obs
+        };
+
+        fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(historia)
+        })
+            .then(r => {
+                if (!r.ok) throw new Error("Error al registrar");
+                return r.json();
+            })
+            .then(() => {
+                listarHistorias();
+                document.getElementById("idPaciente").value = "";
+                document.getElementById("fechaApertura").value = "";
+                document.getElementById("observaciones").value = "";
+            })
+            .catch(err => alert(err));
+    }
+
+    listarHistorias();
+</script>
+</body>
+</html>
